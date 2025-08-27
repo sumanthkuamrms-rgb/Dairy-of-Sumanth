@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Daily Diary</title>
+  <style>
+    :root{
+      --bg:#0b0c10;
+      --panel:#111317;
+      --card:#151821;
+      --text:#e6e6e6;
+      --muted:#9aa3ac;
+      --accent:#7aa2ff;
+      --accent-2:#59d0a3;
+      --danger:#ff6b6b;
+      --border:#252a34;
+      --shadow: 0 8px 30px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background:linear-gradient(180deg,var(--bg),#0c0f14 20%, #0b0d12 60%);
+      color:var(--text);
+      display:flex;
+      flex-direction:column;
+    }
+    header{
+      position:sticky;top:0;z-index:10;
+      background:linear-gradient(180deg,rgba(17,19,23,.95),rgba(17,19,23,.7));
+      border-bottom:1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .wrap{max-width:1100px;margin:0 auto;padding:14px 16px;}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .app-title{font-size:18px;font-weight:700;letter-spacing:.4px;margin-right:auto}
+    .btn{
+      border:1px solid var(--border);
+      background:linear-gradient(180deg,#1a1f28,#171b22);
+      color:var(--text);
+      padding:8px 12px;border-radius:10px;cursor:pointer;
+      transition:.15s transform ease, .2s background ease, .2s border ease;
+      box-shadow: var(--shadow);
+    }
+    .btn:hover{transform:translateY(-1px);border-color:#2d3441}
+    .btn:active{transform:translateY(0)}
+    .btn.primary{background:linear-gradient(180deg,#23324a,#1b2940);border-color:#2a3b59}
+    .btn.accent{background:linear-gradient(180deg,#234a3b,#1b3a2f);border-color:#2e5b49}
+    .btn.danger{background:linear-gradient(180deg,#4a2323,#3a1b1b);border-color:#5b2e2e}
+    .pill{padding:6px 10px;border-radius:999px;font-size:13px}
+    .toolbar input[type="text"]{
+      background:#0e1116;border:1px solid var(--border);border-radius:10px;
+      padding:9px 12px;color:var(--text);min-width:220px;box-shadow: var(--shadow);
+    }
+    main{flex:1;display:grid;grid-template-columns:320px 1fr;gap:16px;max-width:1100px;margin:16px auto;padding:0 16px}
+    @media (max-width: 880px){ main{grid-template-columns:1fr} .sidebar{order:2} .editor{order:1} }
+    .sidebar, .editor{
+      background:linear-gradient(180deg,#0f131a,#0e1218);
+      border:1px solid var(--border); border-radius:14px; overflow:hidden;
+      box-shadow: var(--shadow);
+    }
+    .sidebar header, .editor header{
+      background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0));
+      padding:12px 14px;border-bottom:1px solid var(--border);
+      display:flex;align-items:center;gap:10px
+    }
+    .sidebar .list{max-height:calc(100dvh - 230px);overflow:auto}
+    .entry{
+      border-bottom:1px solid var(--border);padding:12px 14px;cursor:pointer;
+      transition: background .15s ease;
+    }
+    .entry:hover{background:rgba(255,255,255,.03)}
+    .entry .title{font-weight:600}
+    .entry .meta{font-size:12px;color:var(--muted);margin-top:4px}
+    .empty{padding:20px;color:var(--muted);font-size:14px}
+    .editor .pad{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+    input[type="text"], input[type="date"], textarea{
+      width:100%; background:#0e1116; border:1px solid var(--border); border-radius:10px; padding:10px 12px; color:var(--text);
+    }
+    textarea{min-height:44dvh;resize:vertical;line-height:1.5}
+    .hint{font-size:12px;color:var(--muted)}
+    footer{padding:10px 16px;color:var(--muted);text-align:center;border-top:1px solid var(--border);background: #0f1217}
+    .tag{
+      display:inline-flex;align-items:center;gap:6px;font-size:12px;background:#0e141a;border:1px solid var(--border);padding:6px 10px;border-radius:999px;margin:0 6px 6px 0
+    }
+    .tag button{border:none;background:none;color:var(--muted);cursor:pointer}
+    .switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+    .switch input{display:none}
+    .switch .dot{width:38px;height:22px;border-radius:999px;background:#0e1116;border:1px solid var(--border);position:relative}
+    .switch .dot::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#778;transition:.2s}
+    .switch input:checked + .dot{background:#1c2330}
+    .switch input:checked + .dot::after{left:20px;background:#9ab}
+    .small{font-size:12px}
+    .right{margin-left:auto}
+    .lock{
+      position:fixed;inset:0;background:radial-gradient(1200px 800px at 50% -20%, #1a2030 0%, #0b0d12 60%, #090b0f 100%);
+      display:flex;align-items:center;justify-content:center;z-index:9999;
+    }
+    .lock-card{
+      background:#0f131a;border:1px solid var(--border);border-radius:16px;padding:22px;max-width:380px;width:min(92%, 420px);box-shadow: var(--shadow);
+    }
+    .lock-card h2{margin:0 0 8px 0}
+    .muted{color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr auto;gap:10px}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace}
+    .kbd{padding:2px 6px;border:1px solid var(--border);border-radius:6px;background:#0e1116}
+    .danger-area{border-top:1px dashed var(--border);margin-top:8px;padding-top:8px}
+    a{color:var(--accent)}
+  </style>
+</head>
+<body>
+  <div id="lock-screen" class="lock" hidden>
+    <div class="lock-card">
+      <h2>Unlock Diary</h2>
+      <p class="muted small">Set a passcode in Settings to protect your notes on this device. (This is a simple device-only lock.)</p>
+      <div class="grid" style="margin-top:10px">
+        <input id="lock-input" type="password" placeholder="Enter passcode" />
+        <button class="btn primary" id="unlock-btn">Unlock</button>
+      </div>
+      <p class="hint">Forgot? Toggle lock off in Settings after unlocking.</p>
+    </div>
+  </div>
+
+  <header>
+    <div class="wrap row toolbar">
+      <div class="app-title">📝 My Daily Diary</div>
+      <input type="text" id="search" placeholder="Search title, text, or #tags" />
+      <button class="btn primary pill" id="newBtn">New Entry</button>
+      <button class="btn pill" id="exportBtn" title="Export all entries to a file">Export</button>
+      <label class="btn pill" title="Import entries from a file">
+        Import <input type="file" id="importInput" accept=".json" hidden />
+      </label>
+      <label class="switch small">
+        <input type="checkbox" id="lockToggle" />
+        <span class="dot"></span> Lock
+      </label>
+      <label class="switch small">
+        <input type="checkbox" id="darkToggle" checked />
+        <span class="dot"></span> Dark
+      </label>
+      <button class="btn pill" id="helpBtn" title="Help & tips">Help</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="sidebar">
+      <header><strong>Entries</strong><span class="right small muted" id="count"></span></header>
+      <div class="list" id="list"></div>
+      <div class="empty" id="empty" hidden>No entries yet. Click <em>New Entry</em> to start writing your first note.</div>
+    </section>
+
+    <section class="editor">
+      <header>
+        <strong id="editLabel">Editor</strong>
+        <span class="right small muted">Tips: <span class="kbd">Ctrl/Cmd + S</span> save • Use <span class="kbd">#tags</span> in tags.</span>
+      </header>
+      <div class="pad">
+        <input type="text" id="title" placeholder="Title" />
+        <div class="row">
+          <input type="date" id="date" style="max-width: 180px" />
+          <input type="text" id="tags" placeholder="Tags (comma or #tag separated)" />
+          <button class="btn accent" id="saveBtn">Save</button>
+          <button class="btn" id="shareBtn" title="Copy a text copy of this entry">Copy</button>
+          <button class="btn danger" id="deleteBtn">Delete</button>
+        </div>
+        <textarea id="content" placeholder="Write your entry here..."></textarea>
+        <div class="hint">Your entries are stored privately on this device using <span class="mono">localStorage</span>. You can export/import anytime.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>Made with ♥ — Works offline, no sign-in, fully private. Tip: Add to Home Screen on mobile for quick access.</div>
+  </footer>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'diary.entries.v1';
+  const SETTINGS_KEY = 'diary.settings.v1';
+  const state = { entries: [], currentId: null, settings: { dark:true, lock:false, pass:'' } };
+
+  // Helpers
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const fmt = d => new Date(d).toLocaleString([], { year:'numeric', month:'short', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+  const todayStr = () => new Date().toISOString().slice(0,10);
+  const uid = () => 'e_' + Math.random().toString(36).slice(2,9) + Date.now().toString(36);
+
+  // Load
+  function load(){
+    try{ state.entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }catch{ state.entries = []; }
+    try{ state.settings = Object.assign(state.settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); }catch{}
+    $('#darkToggle').checked = !!state.settings.dark;
+    $('#lockToggle').checked = !!state.settings.lock;
+    applyTheme();
+  }
+
+  function saveAll(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.entries));
+  }
+  function saveSettings(){
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+  }
+
+  // UI update
+  function renderList(filter=''){
+    const list = $('#list'); list.innerHTML='';
+    const q = filter.trim().toLowerCase();
+    let items = state.entries.slice().sort((a,b)=> b.updated - a.updated);
+    if(q){
+      items = items.filter(it => (it.title||'').toLowerCase().includes(q) ||
+                                 (it.text||'').toLowerCase().includes(q) ||
+                                 (it.tags||[]).join(',').toLowerCase().includes(q.replace('#','')));
+    }
+    $('#count').textContent = items.length + ' items';
+    $('#empty').hidden = items.length>0;
+    for(const it of items){
+      const div = document.createElement('div');
+      div.className = 'entry';
+      div.dataset.id = it.id;
+      div.innerHTML = `
+        <div class="title">${escapeHtml(it.title || '(untitled)')}</div>
+        <div class="meta">${new Date(it.date).toDateString()} • ${it.tags?.map(t=>`#${escapeHtml(t)}`).join(' ') || 'no tags'}</div>
+      `;
+      div.addEventListener('click', ()=> openEntry(it.id));
+      list.appendChild(div);
+    }
+  }
+
+  function openEntry(id){
+    const it = state.entries.find(x=>x.id===id);
+    if(!it) return;
+    state.currentId = id;
+    $('#title').value = it.title || '';
+    $('#date').value = it.date || todayStr();
+    $('#tags').value = (it.tags||[]).map(t=> '#'+t).join(', ');
+    $('#content').value = it.text || '';
+    $('#editLabel').textContent = 'Editing';
+  }
+
+  function clearEditor(){
+    state.currentId = null;
+    $('#title').value = '';
+    $('#date').value = todayStr();
+    $('#tags').value = '';
+    $('#content').value = '';
+    $('#editLabel').textContent = 'Editor';
+  }
+
+  function newEntry(){
+    clearEditor();
+    $('#title').focus();
+  }
+
+  function parseTags(s){
+    if(!s) return [];
+    return s.split(/[,\s]+/).map(t=>t.trim()).filter(Boolean).map(t=> t.replace(/^#/, '')).slice(0,20);
+  }
+
+  function saveCurrent(){
+    const data = {
+      id: state.currentId || uid(),
+      title: $('#title').value.trim(),
+      date: $('#date').value || todayStr(),
+      tags: parseTags($('#tags').value),
+      text: $('#content').value,
+      created: state.currentId ? (state.entries.find(x=>x.id===state.currentId)?.created || Date.now()) : Date.now(),
+      updated: Date.now()
+    };
+    if(state.currentId){
+      const i = state.entries.findIndex(x=>x.id===state.currentId);
+      state.entries[i] = data;
+    }else{
+      state.entries.push(data);
+      state.currentId = data.id;
+    }
+    saveAll();
+    renderList($('#search').value);
+    toast('Saved');
+  }
+
+  function deleteCurrent(){
+    if(!state.currentId) { toast('Nothing to delete'); return; }
+    if(!confirm('Delete this entry? This cannot be undone.')) return;
+    state.entries = state.entries.filter(x=>x.id!==state.currentId);
+    saveAll();
+    clearEditor();
+    renderList($('#search').value);
+    toast('Deleted');
+  }
+
+  function exportAll(){
+    const blob = new Blob([JSON.stringify({version:1, exportedAt:Date.now(), entries: state.entries}, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'MyDiary_backup_'+ new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function importAll(file){
+    const reader = new FileReader();
+    reader.onload = (e)=>{
+      try{
+        const obj = JSON.parse(e.target.result);
+        if(!obj.entries || !Array.isArray(obj.entries)) throw new Error('Invalid file');
+        const byId = new Map(state.entries.map(e=>[e.id,e]));
+        for(const it of obj.entries){
+          // merge by most recent updated timestamp
+          const existing = byId.get(it.id);
+          if(!existing || (it.updated||0) > (existing.updated||0)){
+            byId.set(it.id, it);
+          }
+        }
+        state.entries = Array.from(byId.values());
+        saveAll(); renderList($('#search').value);
+        toast('Imported '+obj.entries.length+' entries');
+      }catch(err){ alert('Import failed: ' + err.message); }
+    };
+    reader.readAsText(file);
+  }
+
+  function copyCurrent(){
+    if(!state.currentId) { toast('Nothing to copy'); return; }
+    const it = state.entries.find(x=>x.id===state.currentId);
+    const text = `# ${it.title || '(untitled)'}\nDate: ${new Date(it.date).toDateString()}\nTags: ${(it.tags||[]).map(t=>'#'+t).join(' ')}\n\n${it.text}\n\n— Saved on ${fmt(it.updated)}`;
+    navigator.clipboard.writeText(text).then(()=> toast('Copied to clipboard'));
+  }
+
+  function escapeHtml(s){
+    return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+  }
+
+  // Settings / theme / lock
+  function applyTheme(){
+    document.body.classList.toggle('light', !state.settings.dark);
+    document.documentElement.style.colorScheme = state.settings.dark ? 'dark' : 'light';
+  }
+  function setDark(v){
+    state.settings.dark = v; $('#darkToggle').checked = v; applyTheme(); saveSettings();
+  }
+  function setLock(v){
+    state.settings.lock = v; $('#lockToggle').checked = v; saveSettings();
+    maybeShowLock();
+  }
+  function maybeShowLock(){
+    const lock = $('#lock-screen');
+    if(state.settings.lock){
+      lock.hidden = false;
+    }else{
+      lock.hidden = true;
+    }
+  }
+  function tryUnlock(pass){
+    const ok = !state.settings.pass || pass === state.settings.pass;
+    if(ok){
+      $('#lock-screen').hidden = true;
+      return true;
+    }
+    alert('Wrong passcode');
+    return false;
+  }
+
+  // Tiny toast
+  let toastTimer;
+  function toast(msg){
+    clearTimeout(toastTimer);
+    let t = document.getElementById('toast');
+    if(!t){
+      t = document.createElement('div');
+      t.id='toast';
+      t.style.position='fixed'; t.style.bottom='18px'; t.style.left='50%'; t.style.transform='translateX(-50%)';
+      t.style.background='rgba(0,0,0,.7)'; t.style.padding='10px 14px'; t.style.border='1px solid #333'; t.style.borderRadius='10px';
+      t.style.boxShadow='0 8px 30px rgba(0,0,0,.4)'; t.style.zIndex='99999'; t.style.fontSize='14px';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg; t.style.opacity='1';
+    toastTimer = setTimeout(()=> t.style.opacity='0', 1600);
+  }
+
+  // Help dialog
+  $('#helpBtn').addEventListener('click', ()=>{
+    const passMsg = state.settings.pass ? 'Passcode is set.' : 'No passcode set.';
+    alert(
+`My Daily Diary — Quick Tips
+
+• Works offline and saves only on this device (localStorage).
+• Use Export to back up your entries to a JSON file.
+• Import merges entries (keeps most recent edits).
+• Use tags like #work, #mood. Search finds titles, text, and tags.
+• Add to Home Screen (mobile) for app-like feel.
+• Optional device-only lock. ${passMsg}
+
+Shortcuts:
+• Ctrl/Cmd + S — Save current entry
+• Ctrl/Cmd + F — Focus search
+• Ctrl/Cmd + N — New entry`
+    );
+  });
+
+  // Wire up UI
+  $('#newBtn').addEventListener('click', newEntry);
+  $('#saveBtn').addEventListener('click', saveCurrent);
+  $('#deleteBtn').addEventListener('click', deleteCurrent);
+  $('#exportBtn').addEventListener('click', exportAll);
+  $('#importInput').addEventListener('change', e => e.target.files[0] && importAll(e.target.files[0]));
+  $('#shareBtn').addEventListener('click', copyCurrent);
+  $('#search').addEventListener('input', e=> renderList(e.target.value));
+  $('#darkToggle').addEventListener('change', e=> setDark(e.target.checked));
+  $('#lockToggle').addEventListener('change', e=> setLock(e.target.checked));
+  $('#unlock-btn').addEventListener('click', ()=> tryUnlock($('#lock-input').value));
+  $('#lock-input').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#unlock-btn').click(); });
+
+  document.addEventListener('keydown', e=>{
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); saveCurrent(); }
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='f'){ e.preventDefault(); $('#search').focus(); }
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='n'){ e.preventDefault(); newEntry(); }
+  });
+
+  // Context menu for settings (simple, in-browser)
+  window.addEventListener('contextmenu', e=>{
+    if(e.target.closest('.editor, header, .sidebar')){
+      e.preventDefault();
+      const pass = prompt('Optional: Set/Change passcode (leave empty to clear). Current will be replaced.');
+      if(pass !== null){
+        state.settings.pass = pass.trim();
+        saveSettings();
+        alert(state.settings.pass ? 'Passcode set.' : 'Passcode cleared.');
+        if(state.settings.pass && state.settings.lock) $('#lock-screen').hidden = true;
+      }
+    }
+  });
+
+  // Init
+  load();
+  renderList();
+  clearEditor();
+  $('#date').value = todayStr();
+  maybeShowLock();
+})();</script>
+</body>
+</html>
